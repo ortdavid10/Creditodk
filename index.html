@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plataforma Minisuper Créditos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card {
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.85);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(to right, #667eea 0%, #764ba2 100%);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(to right, #ff758c 0%, #ff7eb3 100%);
+    }
+    
+    .btn-success {
+      background: linear-gradient(to right, #0ba360 0%, #3cba92 100%);
+    }
+    
+    .input-field {
+      transition: all 0.3s ease;
+    }
+    
+    .input-field:focus {
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+    }
+    
+    .debt-status {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .debt-paid {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+    
+    .debt-unpaid {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+    
+    .sidebar {
+      transition: all 0.3s ease;
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 80%;
+        height: 100vh;
+        z-index: 50;
+      }
+      
+      .sidebar.active {
+        left: 0;
+      }
+      
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 40;
+        display: none;
+      }
+      
+      .overlay.active {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <!-- Main Panel -->
+  <div id="mainPanel" class="card w-full max-w-md rounded-xl shadow-2xl overflow-hidden">
+    <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-6 text-center">
+      <i class="fas fa-store-alt text-white text-5xl mb-4"></i>
+      <h1 class="text-2xl font-bold text-white">Plataforma Minisuper Créditos</h1>
+    </div>
+    <div class="p-6">
+      <button onclick="showOwnerLogin()" class="btn-primary w-full py-3 px-4 rounded-lg text-white font-medium mb-4 flex items-center justify-center">
+        <i class="fas fa-user-tie mr-2"></i> Iniciar sesión como Dueño
+      </button>
+      <button onclick="showAdminLogin()" class="btn-secondary w-full py-3 px-4 rounded-lg text-white font-medium flex items-center justify-center">
+        <i class="fas fa-user-shield mr-2"></i> Administrador
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin Login -->
+  <div id="adminLogin" class="card w-full max-w-md rounded-xl shadow-2xl overflow-hidden hidden">
+    <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-6 text-center">
+      <i class="fas fa-user-shield text-white text-5xl mb-4"></i>
+      <h1 class="text-2xl font-bold text-white">Administrador</h1>
+    </div>
+    <div class="p-6">
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-medium mb-2" for="adminUser">
+          <i class="fas fa-user mr-2"></i>Usuario
+        </label>
+        <input type="text" id="adminUser" placeholder="Ingrese su usuario" 
+               class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+      </div>
+      <div class="mb-6">
+        <label class="block text-gray-700 text-sm font-medium mb-2" for="adminPass">
+          <i class="fas fa-lock mr-2"></i>Contraseña
+        </label>
+        <input type="password" id="adminPass" placeholder="Ingrese su contraseña" 
+               class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+      </div>
+      <p id="adminError" class="text-red-500 text-sm mb-4"></p>
+      <div class="flex space-x-3">
+        <button onclick="loginAdmin()" class="btn-primary flex-1 py-2 px-4 rounded-lg text-white font-medium">
+          <i class="fas fa-sign-in-alt mr-2"></i>Entrar
+        </button>
+        <button onclick="backToMain()" class="bg-gray-200 flex-1 py-2 px-4 rounded-lg text-gray-700 font-medium">
+          <i class="fas fa-arrow-left mr-2"></i>Volver
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Login -->
+  <div id="loginPanel" class="card w-full max-w-md rounded-xl shadow-2xl overflow-hidden hidden">
+    <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-6 text-center">
+      <i class="fas fa-user-tie text-white text-5xl mb-4"></i>
+      <h1 class="text-2xl font-bold text-white">Dueño de Negocio</h1>
+    </div>
+    <div class="p-6">
+      <div class="mb-4">
+        <label class="block text-gray-700 text-sm font-medium mb-2" for="ownerUser">
+          <i class="fas fa-user mr-2"></i>Usuario
+        </label>
+        <input type="text" id="ownerUser" placeholder="Ingrese su usuario" 
+               class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+      </div>
+      <div class="mb-6">
+        <label class="block text-gray-700 text-sm font-medium mb-2" for="ownerPass">
+          <i class="fas fa-lock mr-2"></i>Contraseña
+        </label>
+        <input type="password" id="ownerPass" placeholder="Ingrese su contraseña" 
+               class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+      </div>
+      <p id="ownerError" class="text-red-500 text-sm mb-4"></p>
+      <div class="flex space-x-3">
+        <button onclick="loginOwner()" class="btn-primary flex-1 py-2 px-4 rounded-lg text-white font-medium">
+          <i class="fas fa-sign-in-alt mr-2"></i>Entrar
+        </button>
+        <button onclick="backToMain()" class="bg-gray-200 flex-1 py-2 px-4 rounded-lg text-gray-700 font-medium">
+          <i class="fas fa-arrow-left mr-2"></i>Volver
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminPanel" class="w-full max-w-6xl mx-auto hidden">
+    <div class="flex flex-col md:flex-row">
+      <!-- Sidebar -->
+      <div class="sidebar bg-white shadow-lg md:w-64 md:min-h-screen p-4">
+        <div class="flex items-center justify-between mb-8">
+          <div class="flex items-center">
+            <i class="fas fa-user-shield text-blue-500 text-2xl mr-2"></i>
+            <h2 class="text-xl font-bold text-gray-800">Admin Panel</h2>
+          </div>
+          <button id="closeSidebar" class="md:hidden text-gray-500">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="mb-6">
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Menú</h3>
+          <ul>
+            <li class="mb-2">
+              <a href="#" class="flex items-center p-2 text-blue-600 rounded-lg bg-blue-50">
+                <i class="fas fa-store mr-3"></i>
+                <span>Gestión de Tiendas</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="mt-auto">
+          <button onclick="logoutAdmin()" class="w-full flex items-center p-2 text-gray-700 rounded-lg hover:bg-gray-100">
+            <i class="fas fa-sign-out-alt mr-3"></i>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Main Content -->
+      <div class="flex-1 p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-2xl font-bold text-gray-800">Gestión de Tiendas</h1>
+          <button id="menuToggle" class="md:hidden bg-gray-200 p-2 rounded-lg">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Agregar Nueva Tienda</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-medium mb-1">Nombre de la tienda</label>
+              <input type="text" id="storeName" placeholder="Ej: Minisuper Central" 
+                     class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-gray-700 text-sm font-medium mb-1">Ubicación</label>
+              <input type="text" id="storeLocation" placeholder="Ej: San José, Centro" 
+                     class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-gray-700 text-sm font-medium mb-1">Nombre del dueño</label>
+              <input type="text" id="storeOwner" placeholder="Ej: Juan Pérez" 
+                     class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-gray-700 text-sm font-medium mb-1">Usuario dueño</label>
+              <input type="text" id="storeUser" placeholder="Ej: juanperez" 
+                     class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-gray-700 text-sm font-medium mb-1">Contraseña dueño</label>
+              <input type="password" id="storePass" placeholder="Ingrese una contraseña segura" 
+                     class="input-field w-full py-2 px-3 border border-gray-300 rounded-lg focus:outline-none">
+            </div>
+          </div>
+          <button onclick="addStore()" class="btn-primary mt-4 py-2 px-6 rounded-lg text-white font-medium">
+            <i class="fas fa-plus mr-2"></i>Agregar Tienda
+          </button>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Tiendas Registradas</h3>
+          <div class="overflow-x-auto">
+            <table id="storeTable" class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tienda</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ubicación</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dueño</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="storeTableBody" class="bg-white divide-y divide-gray-200">
+                <!-- Stores will be added here dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Panel -->
+  <div id="ownerPanel" class="w-full max-w-6xl mx-auto hidden">
+    <div class="flex flex-col md:flex-row">
+      <!-- Sidebar -->
+      <div class="sidebar bg-white shadow-lg md:w-64 md:min-h-screen p-4">
+        <div class="flex items-center mb-8">
+          <div class="flex items-center">
+            <i class="fas fa-user-tie text-purple-500 text-2xl mr-2"></i>
+            <h2 class="text-xl font-bold text-gray-800">Dueño Panel</h2>
+          </div>
+          <button id="closeOwnerSidebar" class="md:hidden text-gray-500 ml-auto">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="mb-6">
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Menú</h3>
+          <ul>
+            <li class="mb-2">
+              <a href="#" class="flex items-center p-2 text-purple-600 rounded-lg bg-purple-50">
+                <i class="fas fa-users mr-3"></i>
+                <span>Clientes</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div class="mt-auto">
+          <button onclick="logoutOwner()" class="w-full flex items-center p-2 text-gray-700 rounded-lg hover:bg-gray-100">
+            <i class="fas fa-sign-out-alt mr-3"></i>
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Main Content -->
+      <div class="flex-1 p-6">
+        <div class="flex justify-between items-center mb-6">
+          <h1 class="text-2xl font-bold text-gray-800">Gestión de Clientes</h1>
+          <button id="ownerMenuToggle" class="md:hidden bg-gray-200 p-2 rounded-lg">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+        
+        <!-- Search Client -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Buscar Cliente</h3>
+          <div class="flex flex-col md:flex-row md:items-end gap-4">
+            <div class="flex-1">
+              <label class="block text-gray-700 text-sm font-medium mb-1">Número de cédula</label>
+              <div class="relative">
+                <input type="text" id="searchID" placeholder="Ej: 1-2345-6789" 
+                       class="input-field w-full py-2 px-3 pl-10 border border-gray-300 rounded-lg focus:outline-none">
+                <i class="fas fa-id-card absolute left-3 top-3 text-gray-400"></i>
+              </div>
+            </div>
+            <button onclick="searchClient()" class="btn-primary py-2 px-6 rounded-lg text-white font-medium h-10">
+              <i class="fas fa-search mr-2"></i>Buscar
+            </button>
+          </div>
+          <p id="clientMessage" class="mt-2 text-sm"></p>
+          
+          <!-- Client Actions (shown when client is found) -->
+          <div id="clientActions" class="mt-4 hidden">
+            <div class="bg-gray-50 p-4 rounded-lg mb-4">
+              <h4 class="font-medium text-gray-800 mb-2">Información del Cliente</h4>
+              <p id="clientInfo" class="text-gray-700"></p>
+              <div id="clientDebtsInfo" class="mt-3"></div>
+            </div>
+            <div class="flex space-x-3">
+              <button onclick="markDebt()" class="btn-danger py-2 px-4 rounded-lg text-white font-medium">
+                <i class="fas fa-times-circle mr-2"></i>Marcar como debe
+              </button>
+              <button onclick="markPaid()" class="btn-success py-2 px-4 rounded-lg text-white font-medium">
+                <i class="fas fa-check-circle mr-2"></i>Marcar como pagado
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Add Client -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Agregar Nuevo Cliente</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-gray-700 text-sm font-medium mb-1">Nombre del cliente</label>
+              <div class="relative">
+                <input type="text" id="clientName" placeholder="Ej: María Rodríguez" 
+                       class="input-field w-full py-2 px-3 pl-10 border border-gray-300 rounded-lg focus:outline-none">
+                <i class="fas fa-user absolute left-3 top-3 text-gray-400"></i>
+              </div>
+            </div>
+            <div>
+              <label class="block text-gray-700 text-sm font-medium mb-1">Número de cédula</label>
+              <div class="relative">
+                <input type="text" id="clientID" placeholder="Ej: 1-2345-6789" 
+                       class="input-field w-full py-2 px-3 pl-10 border border-gray-300 rounded-lg focus:outline-none">
+                <i class="fas fa-id-card absolute left-3 top-3 text-gray-400"></i>
+              </div>
+            </div>
+          </div>
+          <button onclick="addClient()" class="btn-primary mt-4 py-2 px-6 rounded-lg text-white font-medium">
+            <i class="fas fa-plus mr-2"></i>Agregar Cliente
+          </button>
+        </div>
+        
+        <!-- Clients List -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+          <h3 class="text-lg font-semibold text-gray-800 mb-4">Lista de Clientes</h3>
+          <div class="overflow-x-auto">
+            <table id="clientTable" class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cédula</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deuda en Tiendas</th>
+                </tr>
+              </thead>
+              <tbody id="clientTableBody" class="bg-white divide-y divide-gray-200">
+                <!-- Clients will be added here dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Overlay -->
+  <div id="overlay" class="overlay"></div>
+
+  <script>
+    // Datos de ejemplo
+    let stores = [];
+    let clients = []; // Esta estructura ahora compartirá las deudas entre todas las tiendas
+    let ownerAccounts = [];
+    let currentOwner = null;
+    let currentStore = null;
+    
+    // Mobile menu toggle
+    document.getElementById('menuToggle').addEventListener('click', function() {
+      document.querySelector('.sidebar').classList.add('active');
+      document.getElementById('overlay').classList.add('active');
+    });
+    
+    document.getElementById('closeSidebar').addEventListener('click', function() {
+      document.querySelector('.sidebar').classList.remove('active');
+      document.getElementById('overlay').classList.remove('active');
+    });
+    
+    document.getElementById('ownerMenuToggle').addEventListener('click', function() {
+      document.querySelector('#ownerPanel .sidebar').classList.add('active');
+      document.getElementById('overlay').classList.add('active');
+    });
+    
+    document.getElementById('closeOwnerSidebar').addEventListener('click', function() {
+      document.querySelector('#ownerPanel .sidebar').classList.remove('active');
+      document.getElementById('overlay').classList.remove('active');
+    });
+    
+    document.getElementById('overlay').addEventListener('click', function() {
+      document.querySelector('.sidebar').classList.remove('active');
+      document.querySelector('#ownerPanel .sidebar').classList.remove('active');
+      this.classList.remove('active');
+    });
+
+    // Funciones de UI
+    function showOwnerLogin() {
+      document.getElementById('mainPanel').classList.add('hidden');
+      document.getElementById('loginPanel').classList.remove('hidden');
+    }
+    
+    function showAdminLogin() {
+      document.getElementById('mainPanel').classList.add('hidden');
+      document.getElementById('adminLogin').classList.remove('hidden');
+    }
+    
+    function backToMain() {
+      document.getElementById('loginPanel').classList.add('hidden');
+      document.getElementById('adminLogin').classList.add('hidden');
+      document.getElementById('mainPanel').classList.remove('hidden');
+      document.getElementById('adminError').innerText = '';
+      document.getElementById('ownerError').innerText = '';
+    }
+
+    // LOGIN ADMIN
+    function loginAdmin() {
+      let user = document.getElementById('adminUser').value;
+      let pass = document.getElementById('adminPass').value;
+      
+      if(user === 'ortdavid10' && pass === 'operador2864') {
+        document.getElementById('adminLogin').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        renderStores();
+      } else {
+        document.getElementById('adminError').innerText = 'Usuario o contraseña incorrectos';
+      }
+    }
+    
+    function logoutAdmin() {
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('mainPanel').classList.remove('hidden');
+      document.getElementById('adminUser').value = '';
+      document.getElementById('adminPass').value = '';
+    }
+
+    // LOGIN OWNER
+    function loginOwner() {
+      let user = document.getElementById('ownerUser').value;
+      let pass = document.getElementById('ownerPass').value;
+      let account = ownerAccounts.find(a => a.user === user && a.pass === pass);
+      
+      if(account) {
+        currentOwner = account;
+        currentStore = stores.find(s => s.user === user);
+        document.getElementById('loginPanel').classList.add('hidden');
+        document.getElementById('ownerPanel').classList.remove('hidden');
+        renderClients();
+      } else {
+        document.getElementById('ownerError').innerText = 'Usuario o contraseña incorrectos';
+      }
+    }
+    
+    function logoutOwner() {
+      currentOwner = null;
+      document.getElementById('ownerPanel').classList.add('hidden');
+      document.getElementById('mainPanel').classList.remove('hidden');
+      document.getElementById('ownerUser').value = '';
+      document.getElementById('ownerPass').value = '';
+    }
+
+    // ADMIN PANEL FUNCTIONS
+    function addStore() {
+      let name = document.getElementById('storeName').value;
+      let loc = document.getElementById('storeLocation').value;
+      let owner = document.getElementById('storeOwner').value;
+      let user = document.getElementById('storeUser').value;
+      let pass = document.getElementById('storePass').value;
+      
+      if(name && loc && owner && user && pass) {
+        stores.push({name: name, location: loc, owner: owner, user: user, pass: pass});
+        ownerAccounts.push({user: user, pass: pass, storeName: name});
+        renderStores();
+        
+        // Clear form
+        document.getElementById('storeName').value = '';
+        document.getElementById('storeLocation').value = '';
+        document.getElementById('storeOwner').value = '';
+        document.getElementById('storeUser').value = '';
+        document.getElementById('storePass').value = '';
+        
+        // Show success message
+        showToast('Tienda agregada exitosamente', 'success');
+      } else {
+        showToast('Por favor complete todos los campos', 'error');
+      }
+    }
+    
+    function deleteClient(id) {
+      if(confirm('¿Está seguro que desea eliminar este cliente? Esta acción no se puede deshacer.')) {
+        clients = clients.filter(client => client.id !== id);
+        renderStores();
+        showToast('Cliente eliminado exitosamente', 'success');
+      }
+    }
+
+    function deleteStore(user) {
+      if(confirm('¿Está seguro que desea eliminar esta tienda? Esta acción no se puede deshacer.')) {
+        // Eliminar tienda
+        stores = stores.filter(store => store.user !== user);
+        
+        // Eliminar cuenta de dueño asociada
+        ownerAccounts = ownerAccounts.filter(account => account.user !== user);
+        
+        // Eliminar deudas de clientes asociadas a esta tienda
+        clients.forEach(client => {
+          if(client.debts) {
+            client.debts = client.debts.filter(debt => debt.store !== stores.find(s => s.user === user)?.name);
+          }
+        });
+        
+        renderStores();
+        showToast('Tienda eliminada exitosamente', 'success');
+      }
+    }
+    
+    function renderStores() {
+      let tableBody = document.getElementById('storeTableBody');
+      tableBody.innerHTML = '';
+      
+      // Render stores
+      stores.forEach(store => {
+        let row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50';
+        
+        row.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="flex items-center">
+              <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-store text-blue-500"></i>
+              </div>
+              <div class="ml-4">
+                <div class="text-sm font-medium text-gray-900">${store.name}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="text-sm text-gray-900">${store.location}</div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="text-sm text-gray-900">${store.owner}</div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="text-sm text-gray-900">${store.user}</div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <button onclick="deleteStore('${store.user}')" class="btn-danger py-1 px-3 rounded-lg text-white text-sm font-medium">
+              <i class="fas fa-trash mr-1"></i>Eliminar
+            </button>
+          </td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+
+      // Also render clients in admin panel
+      let clientTableBody = document.getElementById('clientTableBody');
+      if(clientTableBody) {
+        clientTableBody.innerHTML = '';
+        
+        clients.forEach(client => {
+          let row = document.createElement('tr');
+          row.className = 'hover:bg-gray-50';
+          
+          row.innerHTML = `
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <div class="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-full flex items-center justify-center">
+                  <i class="fas fa-user text-purple-500"></i>
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-gray-900">${client.name}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900">${client.id}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="debt-status ${client.debts && client.debts.length > 0 ? 'debt-unpaid' : 'debt-paid'}">
+                ${client.debts && client.debts.length > 0 ? 'Debe' : 'Al día'}
+              </span>
+            </td>
+            <td class="px-6 py-4">
+              <div class="text-sm text-gray-900">
+                ${client.debts && client.debts.length > 0 ? 
+                  client.debts.map(d => 
+                    `${d.store}: ${d.status === 'debe' ? 'Debe' : 'Pagado'} (${d.date}${d.paidDate ? `, pagó: ${d.paidDate}` : ''})`
+                  ).join('<br>') : 
+                  'Ninguna'}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <button onclick="deleteClient('${client.id}')" class="btn-danger py-1 px-3 rounded-lg text-white text-sm font-medium">
+                <i class="fas fa-trash mr-1"></i>Eliminar
+              </button>
+            </td>
+          `;
+          
+          clientTableBody.appendChild(row);
+        });
+      }
+    }
+
+    // OWNER PANEL FUNCTIONS
+    function searchClient() {
+      let searchId = document.getElementById('searchID').value;
+      let client = clients.find(c => c.id === searchId);
+      
+      if(client) {
+        document.getElementById('clientMessage').textContent = '';
+        document.getElementById('clientMessage').className = '';
+        
+        document.getElementById('clientInfo').innerHTML = `
+          <p><strong>Nombre:</strong> ${client.name}</p>
+          <p><strong>Cédula:</strong> ${client.id}</p>
+          <p><strong>Estado:</strong> <span class="debt-status ${client.debts && client.debts.some(d => d.status === 'debe') ? 'debt-unpaid' : 'debt-paid'}">
+            ${client.debts && client.debts.some(d => d.status === 'debe') ? 'Debe' : 'Al día'}
+          </span></p>
+        `;
+        
+        // Mostrar tiendas específicas donde debe
+        let debtsInfo = document.getElementById('clientDebtsInfo');
+        debtsInfo.innerHTML = '';
+        
+        if (client.debts && client.debts.length > 0) {
+          let owesInStores = client.debts.filter(d => d.status === 'debe');
+          
+          if (owesInStores.length > 0) {
+            let debtsHTML = '<p class="font-medium text-gray-800 mb-1">Debe en:</p><ul class="list-disc pl-5">';
+            owesInStores.forEach(debt => {
+              debtsHTML += `<li>${debt.store} (desde ${debt.date})</li>`;
+            });
+            debtsHTML += '</ul>';
+            debtsInfo.innerHTML = debtsHTML;
+          }
+        }
+        
+        document.getElementById('clientActions').classList.remove('hidden');
+      } else {
+        document.getElementById('clientMessage').textContent = 'Cliente no encontrado';
+        document.getElementById('clientMessage').className = 'text-red-500';
+        document.getElementById('clientActions').classList.add('hidden');
+      }
+    }
+    
+    function markDebt() {
+      let searchId = document.getElementById('searchID').value;
+      let client = clients.find(c => c.id === searchId);
+      
+      if(client) {
+        // Initialize debts array if it doesn't exist
+        if (!client.debts) client.debts = [];
+        
+        // Check if debt already exists for this store
+        const existingDebtIndex = client.debts.findIndex(d => 
+          d.store === currentStore.name && d.status === 'debe'
+        );
+        
+        if(existingDebtIndex === -1) {
+          client.debts.push({
+            store: currentStore.name,
+            date: new Date().toLocaleDateString(),
+            status: 'debe',
+            markedBy: currentOwner.user
+          });
+          renderClients();
+          showToast(`Cliente marcado como deudor en ${currentStore.name}`, 'success');
+        } else {
+          showToast('Este cliente ya está marcado como deudor en esta tienda', 'info');
+        }
+        
+        // Update client info display
+        updateClientInfoDisplay(client);
+      }
+    }
+    
+    function markPaid() {
+      let searchId = document.getElementById('searchID').value;
+      let client = clients.find(c => c.id === searchId);
+      
+      if(client && client.debts) {
+        // Find and update debt status instead of removing
+        const debtIndex = client.debts.findIndex(d => 
+          d.store === currentStore.name && d.status === 'debe'
+        );
+        
+        if(debtIndex !== -1) {
+          client.debts[debtIndex].status = 'pagado';
+          client.debts[debtIndex].paidDate = new Date().toLocaleDateString();
+          renderClients();
+          showToast(`Deuda marcada como pagada en ${currentStore.name}`, 'success');
+        } else {
+          showToast('No se encontró deuda activa para este cliente en esta tienda', 'info');
+        }
+        
+        // Update client info display
+        updateClientInfoDisplay(client);
+      }
+    }
+
+    function updateClientInfoDisplay(client) {
+      let statusText = client.debts && client.debts.length > 0 ? 
+        `<span class="debt-status debt-unpaid">Debe (${client.debts.length} tienda(s))</span>` : 
+        `<span class="debt-status debt-paid">Al día</span>`;
+      
+      let debtsList = '';
+      if (client.debts && client.debts.length > 0) {
+        debtsList = '<p><strong>Historial de deudas:</strong><ul class="list-disc pl-5 mt-1">';
+        client.debts.forEach(debt => {
+          debtsList += `<li>${debt.store} - ${debt.date}</li>`;
+        });
+        debtsList += '</ul></p>';
+      }
+      
+      document.getElementById('clientInfo').innerHTML = `
+        <p><strong>Nombre:</strong> ${client.name}</p>
+        <p><strong>Cédula:</strong> ${client.id}</p>
+        <p><strong>Estado:</strong> ${statusText}</p>
+        ${debtsList}
+      `;
+    }
+    
+    function addClient() {
+      let name = document.getElementById('clientName').value;
+      let id = document.getElementById('clientID').value;
+      
+      if(name && id) {
+        // Check if client already exists
+        if(clients.some(c => c.id === id)) {
+          showToast('Este cliente ya está registrado', 'error');
+          return;
+        }
+        
+        clients.push({name: name, id: id, debt: false});
+        renderClients();
+        
+        // Clear form
+        document.getElementById('clientName').value = '';
+        document.getElementById('clientID').value = '';
+        
+        showToast('Cliente agregado exitosamente', 'success');
+      } else {
+        showToast('Por favor complete todos los campos', 'error');
+      }
+    }
+    
+    function renderClients() {
+      let tableBody = document.getElementById('clientTableBody');
+      tableBody.innerHTML = '';
+      
+      clients.forEach(client => {
+        let row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50';
+        
+        row.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="flex items-center">
+              <div class="flex-shrink-0 h-10 w-10 bg-purple-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-user text-purple-500"></i>
+              </div>
+              <div class="ml-4">
+                <div class="text-sm font-medium text-gray-900">${client.name}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <div class="text-sm text-gray-900">${client.id}</div>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap">
+            <span class="debt-status ${client.debts && client.debts.length > 0 ? 'debt-unpaid' : 'debt-paid'}">
+              ${client.debts && client.debts.length > 0 ? 'Debe' : 'Al día'}
+            </span>
+          </td>
+          <td class="px-6 py-4">
+            <div class="text-sm text-gray-900">
+              ${client.debts && client.debts.length > 0 ? 
+                client.debts.map(d => 
+                  `${d.store}: ${d.status === 'debe' ? 'Debe' : 'Pagado'} (${d.date}${d.paidDate ? `, pagó: ${d.paidDate}` : ''})`
+                ).join('<br>') : 
+                'Ninguna'}
+            </div>
+          </td>
+        `;
+        
+        tableBody.appendChild(row);
+      });
+    }
+    
+    // Helper function to show toast messages
+    function showToast(message, type) {
+      // In a real app, you would use a proper toast library
+      alert(`${type === 'error' ? 'Error: ' : ''}${message}`);
+    }
+    
+    // Add some sample data for demo purposes
+    window.onload = function() {
+      // Sample stores
+      stores = [
+        {name: "Minisuper Central", location: "San José, Centro", owner: "Juan Pérez", user: "juanperez", pass: "123456"},
+        {name: "Minisuper Norte", location: "Heredia, San Pablo", owner: "María Rodríguez", user: "mariarod", pass: "123456"}
+      ];
+      
+      // Sample owner accounts
+      ownerAccounts = [
+        {user: "juanperez", pass: "123456", storeName: "Minisuper Central"},
+        {user: "mariarod", pass: "123456", storeName: "Minisuper Norte"}
+      ];
+      
+      // Sample clients
+      clients = [
+        {name: "Carlos Sánchez", id: "1-2345-6789", debts: []},
+        {name: "Ana Martínez", id: "2-3456-7890", debts: [
+          {store: "Minisuper Central", date: "01/01/2023"}
+        ]},
+        {name: "Catherine Guerra", id: "3-4567-8901", debts: [
+          {store: "Minisuper Central", date: "10/10/2023", status: "debe"}
+        ]}
+      ];
+    };
+  </script>
+<p style="border-radius: 8px; text-align: center; font-size: 12px; color: #fff; margin-top: 16px;position: fixed; left: 8px; bottom: 8px; z-index: 10; background: rgba(0, 0, 0, 0.8); padding: 4px 8px;">Made with <img src="https://enzostvs-deepsite.hf.space/logo.svg" alt="DeepSite Logo" style="width: 16px; height: 16px; vertical-align: middle;display:inline-block;margin-right:3px;filter:brightness(0) invert(1);"><a href="https://enzostvs-deepsite.hf.space" style="color: #fff;text-decoration: underline;" target="_blank" >DeepSite</a> - 🧬 <a href="https://enzostvs-deepsite.hf.space?remix=Ortdavid10/creditominisuper" style="color: #fff;text-decoration: underline;" target="_blank" >Remix</a></p></body>
+</html>
